@@ -14,12 +14,19 @@ const Auth = (() => {
     parent:  ['dashboard', 'myResults', 'myFees', 'myAttendance']
   };
 
+  // Waits for demo data to be ready, then checks credentials
   async function login(email, password, role) {
-    const users = DB.all('users');
+    await DB.ready;
     const hash = await DB.hash(password);
-    const user = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.role === role);
-    if (!user || user.passwordHash !== hash) return false;
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id: user.id, role: user.role, name: user.name, studentId: user.studentId }));
+    const user = DB.all('users').find(u =>
+      u.email.toLowerCase() === email.toLowerCase() &&
+      u.role === role &&
+      u.passwordHash === hash
+    );
+    if (!user) return false;
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+      id: user.id, role: user.role, name: user.name, studentId: user.studentId
+    }));
     return true;
   }
 

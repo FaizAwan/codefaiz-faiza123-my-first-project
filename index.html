@@ -12,21 +12,21 @@
     <p class="muted">Sign in to continue</p>
     <form id="loginForm" novalidate>
       <label>Email
-        <input type="email" id="email" required autocomplete="username" placeholder="you@school.test" />
+        <input type="email" id="email" required autocomplete="username" placeholder="you@school.test" value="admin@school.test" />
       </label>
       <label>Password
-        <input type="password" id="password" required autocomplete="current-password" placeholder="••••••" />
+        <input type="password" id="password" required autocomplete="current-password" placeholder="••••••" value="demo123" />
       </label>
       <label>Role
         <select id="role">
-          <option value="admin">Admin</option>
+          <option value="admin" selected>Admin</option>
           <option value="teacher">Teacher</option>
           <option value="student">Student</option>
           <option value="parent">Parent</option>
         </select>
       </label>
       <p id="loginError" class="error" role="alert"></p>
-      <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+      <button type="submit" id="loginBtn" class="btn btn-primary btn-block" disabled>Loading...</button>
     </form>
     <div class="demo-box">
       <strong>Demo accounts</strong> (password: <code>demo123</code>)
@@ -36,15 +36,25 @@
         <li>student@school.test (Student)</li>
         <li>parent@school.test (Parent)</li>
       </ul>
+      <p class="muted">Pick the same role as the account you use.</p>
     </div>
   </main>
   <script src="js/db.js"></script>
   <script src="js/auth.js"></script>
   <script>
+    const btn = document.getElementById('loginBtn');
+    const err = document.getElementById('loginError');
+
+    // Enable the button only after demo data is ready
+    DB.ready.then(() => {
+      btn.disabled = false;
+      btn.textContent = 'Sign in';
+    });
+
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const err = document.getElementById('loginError');
       err.textContent = '';
+      btn.disabled = true;
       const ok = await Auth.login(
         document.getElementById('email').value.trim(),
         document.getElementById('password').value,
@@ -53,7 +63,8 @@
       if (ok) {
         window.location.href = 'app.html';
       } else {
-        err.textContent = 'Invalid email, password, or role.';
+        btn.disabled = false;
+        err.textContent = 'Wrong email, password, or role. Use the demo accounts above with password demo123.';
       }
     });
   </script>
