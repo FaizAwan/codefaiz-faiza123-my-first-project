@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>School Management System - Login</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <h1>🎓 School Management</h1>
+    <p class="muted">Sign in to continue</p>
+    <form id="loginForm" novalidate>
+      <label>Email
+        <input type="email" id="email" required autocomplete="username" placeholder="you@school.test" />
+      </label>
+      <label>Password
+        <input type="password" id="password" required autocomplete="current-password" placeholder="••••••" />
+      </label>
+      <label>Role
+        <select id="role">
+          <option value="admin">Admin</option>
+          <option value="teacher">Teacher</option>
+          <option value="student">Student</option>
+          <option value="parent">Parent</option>
+        </select>
+      </label>
+      <p id="loginError" class="error" role="alert"></p>
+      <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+    </form>
+    <div class="demo-box">
+      <strong>Demo accounts</strong> (password: <code>demo123</code>)
+      <ul>
+        <li>admin@school.test (Admin)</li>
+        <li>teacher@school.test (Teacher)</li>
+        <li>student@school.test (Student)</li>
+        <li>parent@school.test (Parent)</li>
+      </ul>
+    </div>
+  </main>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('loginError');
+      err.textContent = '';
+      const ok = await Auth.login(
+        document.getElementById('email').value.trim(),
+        document.getElementById('password').value,
+        document.getElementById('role').value
+      );
+      if (ok) {
+        window.location.href = 'app.html';
+      } else {
+        err.textContent = 'Invalid email, password, or role.';
+      }
+    });
+  </script>
+</body>
+</html>
